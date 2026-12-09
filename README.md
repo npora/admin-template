@@ -1,6 +1,15 @@
 # Npora Admin Template
 
-基于 Vue 3、TypeScript、Element Plus、Pinia 和 Vite 的后台脚手架。提供动态菜单与搜索、按钮权限、系统管理、会话与审计，以及可配置的主题、菜单布局和页签样式。
+面向中后台业务的 Vue 3 纯净模板，使用 TypeScript、Element Plus、Pinia 和 Vite。它提供可直接扩展的管理界面与前端能力，不捆绑演示后端或平台部署代码；项目可连接自有 API，并通过 MySQL 初始化和迁移脚本搭配对应后端。
+
+## 模板特性
+
+- **动态菜单与权限**：菜单按后端授权生成，支持菜单搜索、按钮级权限和清晰的页面白名单。
+- **常见系统管理页面**：包含用户、部门、角色、菜单和字典管理，以及会话管理、权限预览和操作审计。
+- **可配置的后台体验**：支持主题、布局、页签、界面语言及时区偏好，并兼顾深色模式和窄屏。
+- **统一请求与接口约定**：基于 `@npora/request`，沿用查询参数、JSON 请求体和业务响应处理规则。
+- **适配自有后端**：交付正式 MySQL 初始化及迁移 SQL；前端权限用于界面控制，数据与接口仍由接入方后端鉴权。
+- **纯净、易扩展**：页面、API 模块、共享组件和状态目录清晰，适合从基础后台继续构建业务系统。
 
 [![操作演示 GIF：从登录进入工作台，再打开用户管理](docs/showcase/overview.gif)](https://admin.npora.live)
 
@@ -37,6 +46,10 @@ cd my-admin
 ```
 
 生成器支持 Vue 和 React 两种纯净模板；交互运行时可选择框架，也可用 `--framework vue` 或 `--framework react` 指定。本仓库对应 Vue 模板。生成项目包含核心前端、MySQL 脚本及独立构建所需的配置、文档和测试。`VITE_AUTHENTICATOR_ENABLED` 默认关闭。启动前，按 [MySQL 初始化说明](database/mysql/README.md) 准备数据库，在自有后端初始化首个管理员，并在 `.env.development` 设置 `VITE_API_URL`。后端就绪后，运行 `npm run dev`，用刚创建的管理员账号登录。
+
+## 与 React 模板的关系
+
+Vue 与 [React 姊妹模板](https://github.com/npora/admin-template-react)分别维护各自框架的界面实现，共用 API、会话、权限码、动态菜单标识和时间戳语义。选择熟悉的框架即可；需要 React、TSX 和 Ant Design 时使用 React 仓库。本仓库提供 Vue 3、单文件组件和 Element Plus 版本。
 
 ## 使用指南
 
