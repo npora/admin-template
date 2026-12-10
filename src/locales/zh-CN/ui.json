@@ -115,6 +115,8 @@
   "enterYourCredentialsToAccessTheWorkspace": "请输入账号信息登录管理后台",
   "username": "用户名",
   "password": "密码",
+  "demo": "演示",
+  "demoCredentialsHint": "演示账号：admin，密码：123456",
   "signIn": "登录",
   "disabledSuffix": "（禁用）",
   "rootDepartment": "顶级部门",

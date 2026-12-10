@@ -2,7 +2,7 @@
 import LocaleSwitch from '@/components/LocaleSwitch/index.vue'
 import { useI18n } from 'vue-i18n'
 
-import { appConfig } from '@/config/app'
+import { appConfig, demoEnabled } from '@/config/app'
 import { authConfig } from '@/config/auth'
 import { useRoute, useRouter } from 'vue-router'
 import { computed, onScopeDispose, reactive, ref } from 'vue'
@@ -249,6 +249,10 @@ async function handleSubmit(): Promise<void> {
               type="primary"
               >{{ t('ui.signIn') }}</ElButton
             >
+            <p v-if="demoEnabled" class="login-page__demo" role="note">
+              <ElTag type="primary" effect="light">{{ t('ui.demo') }}</ElTag>
+              <span>{{ t('ui.demoCredentialsHint') }}</span>
+            </p>
           </ElForm>
         </div>
       </section>

@@ -160,6 +160,17 @@
   font-size: 13px;
 }
 
+.login-page__demo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 16px 0 0;
+  color: var(--np-text-secondary);
+  font-size: 14px;
+}
+
 :deep(.el-form-item) {
   margin-bottom: 20px;
 }

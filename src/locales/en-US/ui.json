@@ -115,6 +115,8 @@
   "enterYourCredentialsToAccessTheWorkspace": "Enter your credentials to access the workspace",
   "username": "Username",
   "password": "Password",
+  "demo": "Demo",
+  "demoCredentialsHint": "Demo account: admin, password: 123456",
   "signIn": "Sign in",
   "disabledSuffix": " (disabled)",
   "rootDepartment": "Root department",
