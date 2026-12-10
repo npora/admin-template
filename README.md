@@ -38,14 +38,13 @@ GIF 使用隔离示例数据。公开演示通过 [Npora Online](https://github.
 
 ## 快速开始
 
-需要 Node.js 22.18 或更新的 22.x，或 Node.js 24.11 及以上版本；建议使用 Node.js 24 LTS。创建时可选择 npm、pnpm 或 Yarn 安装依赖。
+需要 Node.js 22.18 或更新的 22.x，或 Node.js 24.11 及以上版本；建议使用 Node.js 24 LTS。
 
 ```sh
-npx @npora/create-admin@latest my-admin --yes --framework vue --install npm
-cd my-admin
+npx @npora/create-admin@latest my-admin
 ```
 
-生成器支持 Vue 和 React 两种纯净模板；交互运行时可选择框架，也可用 `--framework vue` 或 `--framework react` 指定。本仓库对应 Vue 模板。生成项目包含核心前端、MySQL 脚本及独立构建所需的配置、文档和测试。`VITE_AUTHENTICATOR_ENABLED` 默认关闭。启动前，按 [MySQL 初始化说明](database/mysql/README.md) 准备数据库，在自有后端初始化首个管理员，并在 `.env.development` 设置 `VITE_API_URL`。后端就绪后，运行 `npm run dev`，用刚创建的管理员账号登录。
+生成器默认创建纯净版，交互时只需选择 Vue 或 React；也可用 `--framework vue` 或 `--framework react` 指定框架。本仓库对应 Vue 模板。生成器不会替你选择包管理器、安装依赖或设置后端地址。生成后进入项目目录，按你的环境安装依赖；再依据生成项目中的接口文档和 `.env.development` 手动配置 API 地址。生成项目包含核心前端、MySQL 脚本及独立构建所需的配置、文档和测试。`VITE_AUTHENTICATOR_ENABLED` 默认关闭。启动前，按 [MySQL 初始化说明](database/mysql/README.md) 准备数据库，在自有后端初始化首个管理员；完成依赖与 API 配置后，运行项目的开发命令并用该管理员账号登录。
 
 ## 与 React 模板的关系
 
