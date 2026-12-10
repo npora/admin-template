@@ -11,9 +11,9 @@
 - **适配自有后端**：交付正式 MySQL 初始化及迁移 SQL；前端权限用于界面控制，数据与接口仍由接入方后端鉴权。
 - **纯净、易扩展**：页面、API 模块、共享组件和状态目录清晰，适合从基础后台继续构建业务系统。
 
-[![操作演示 GIF：从登录进入工作台，再打开用户管理](docs/showcase/overview.gif)](https://admin.npora.live)
+[![操作演示 GIF：从登录进入工作台，再打开用户管理](docs/showcase/overview.gif)](https://vue.npora.live)
 
-[Npora 官网](https://www.npora.live/) · [Vue 在线演示](https://admin.npora.live/) · [React 在线演示](https://react.npora.live/) · [页面截图](docs/showcase/README.md)
+[Npora 官网](https://www.npora.live/) · [Vue 在线演示](https://vue.npora.live/) · [React 在线演示](https://react.npora.live/) · [页面截图](docs/showcase/README.md)
 
 演示账号：`admin`，密码：`123456`。体验改密、验证器绑定或会话撤销时，请使用自己创建的测试账号。
 
@@ -54,7 +54,7 @@ Vue 与 [React 姊妹模板](https://github.com/npora/admin-template-react)分�
 ## 使用指南
 
 - [会话管理与权限预览](docs/account-management.md) · [登录、改密和 Google Authenticator](docs/authentication.md)
-- [接口契约与操作审计](docs/api.md) · [权限模型](docs/rbac.md) · [MySQL 初始化和升级](database/mysql/README.md) · [SQL 在线指南](https://admin.npora.live/database/)
+- [接口契约与操作审计](docs/api.md) · [权限模型](docs/rbac.md) · [MySQL 初始化和升级](database/mysql/README.md) · [SQL 在线指南](https://vue.npora.live/database/)
 - [开发配置](docs/development.md) · [新增业务页面](docs/new-business-page.md) · [目录职责](docs/project-structure.md)
 - [应用设置、菜单搜索与缓存](docs/development.md#本地偏好与缓存)
 - [生成器参数](https://github.com/npora/create-admin) · [npm 包](https://www.npmjs.com/package/@npora/create-admin)
