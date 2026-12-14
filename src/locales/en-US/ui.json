@@ -1,4 +1,6 @@
 {
+  "unsavedChanges": "Discard your unsaved changes?",
+  "discardChanges": "Discard changes",
   "lockPassword": "Screen lock password",
   "lockPasswordHint": "Set a screen lock password of 6–128 characters. Use a different password from your account.",
   "lockPasswordLength": "Use 6–128 characters for the screen lock password.",
@@ -367,6 +369,9 @@
   "metricItemUnit": "",
   "pageLoading": "Loading page…",
   "startupLoading": "Loading your workspace",
+  "pageLoadErrorTitle": "Page resources unavailable",
+  "pageLoadOffline": "You are offline. Reconnect before refreshing the page.",
+  "pageLoadFailed": "A connection problem or a new release may have interrupted loading. Save your work before refreshing.",
   "appUpdateTitle": "Update available",
   "appUpdateMessage": "A new version is available. Save any changes before refreshing the page.",
   "appUpdateRefresh": "Refresh page",

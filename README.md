@@ -1,6 +1,8 @@
-# Npora Admin Template
+# Npora Admin · Vue
 
 面向中后台业务的 Vue 3 纯净模板，使用 TypeScript、Element Plus、Pinia 和 Vite。它提供可直接扩展的管理界面与前端能力，不捆绑演示后端或平台部署代码；项目可连接自有 API，并通过 MySQL 初始化和迁移脚本搭配对应后端。
+
+**1.1.0** 为多标签工作台增加页面缓存上限、编辑离开确认和多标签协同版本检查。查看[更新记录](CHANGELOG.md)。
 
 ## 模板特性
 
@@ -44,7 +46,12 @@ GIF 使用隔离示例数据。公开演示通过 [Npora Online](https://github.
 npx @npora/create-admin@latest my-admin
 ```
 
-生成器默认创建纯净版，交互时只需选择 Vue 或 React；也可用 `--framework vue` 或 `--framework react` 指定框架。本仓库对应 Vue 模板。生成器不会替你选择包管理器、安装依赖或设置后端地址。生成后进入项目目录，按你的环境安装依赖；再依据生成项目中的接口文档和 `.env.development` 手动配置 API 地址。生成项目包含核心前端、MySQL 脚本及独立构建所需的配置、文档和测试。`VITE_AUTHENTICATOR_ENABLED` 默认关闭。启动前，按 [MySQL 初始化说明](database/mysql/README.md) 准备数据库，在自有后端初始化首个管理员；完成依赖与 API 配置后，运行项目的开发命令并用该管理员账号登录。
+需要固定版本时，使用 `npx @npora/create-admin@1.1.0 my-admin --framework vue`。生成器只创建纯净项目，依赖和后端由你配置。
+
+1. 进入 `my-admin`，使用自己的包管理器安装依赖。使用 npm 时执行 `npm ci`。
+2. 按 [MySQL 初始化说明](database/mysql/README.md) 建库，在后端创建首个管理员并实现[接口契约](docs/api.md)。验证器入口默认关闭。
+3. 在 `.env.development` 配置 `VITE_API_URL`，默认连接 `http://localhost:8080`。开发代理会把 `/api/auth/login` 转发到 `/auth/login`。
+4. 运行 `npm run dev`，打开 `http://localhost:8000`。上线前执行 `npm run check:all` 和 `npm run build`，按[部署指南](docs/deployment.md)配置同源接口和前端路由回退。
 
 ## 与 React 模板的关系
 
@@ -61,3 +68,14 @@ Vue 与 [React 姊妹模板](https://github.com/npora/admin-template-react)分�
 ## 本仓库开发
 
 `npm ci` 安装依赖。启动自己的 API 后，运行 `npm run dev`，开发服务按 `.env.development` 连接后端。提交前运行 `npm run check:all`。[开发检查](docs/development.md)
+
+## 多页面缓存和版本更新
+
+以下变量在构建时读取，修改后需重新构建。
+
+- `VITE_PAGE_CACHE_LIMIT=10` 控制后台最多保留的非活动页面实例数。仅缓存启用了 `keepAlive` 的页面，按最近访问顺序淘汰。设为 `0` 可关闭非活动页面缓存。标签仍可见，重新进入被淘汰的页面会重建组件。
+- `VITE_PWA_ENABLED=true` 在生产环境注册版本检查服务。设为 `false` 可停止生成、注册和轮询 `sw.js`。它不预下载所有页面，也不缓存 API。前台每 5 分钟检查一次，返回前台时按 60 秒节流。支持 Web Locks 和本地存储时，同源标签协调检查，但每个标签独立确认刷新。
+
+发布时先上传新资源，再切换入口。对入口 HTML 和 `sw.js` 启用重新验证，至少保留上一版带哈希的 JS 和 CSS。用户长期停留在旧版本时，可按实际会话时长延长保留期。加载失败时请检查网络，保存编辑内容后再手动刷新。
+
+主要编辑表单离开时会提示确认。浏览器刷新或关闭时使用浏览器原生离开提示，不持久化草稿。新业务表单需要主动接入 `useUnsavedChanges`。

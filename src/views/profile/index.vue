@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useFormChanges } from '@/composables/useUnsavedChanges'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { storeToRefs } from 'pinia'
@@ -20,6 +21,18 @@ const user = useUserStore()
 const profiles = useProfileStore()
 const { userInfo, displayName, avatar } = storeToRefs(user)
 const form = ref(createLocalProfile())
+const changes = useFormChanges(() => form.value)
+const passwordForm = ref<InstanceType<typeof ChangePasswordForm>>()
+async function beforeLeave() {
+  if (tab.value === 'details') {
+    if (!(await changes.confirm())) return false
+    restore()
+  }
+  return passwordForm.value?.confirmLeave() ?? true
+}
+async function discard() {
+  if (await changes.confirm()) restore()
+}
 const formRef = ref<FormInstance>()
 const tab = ref('details')
 const saving = ref(false)
@@ -52,6 +65,7 @@ function restore() {
     createLocalProfile(),
     saved ?? (account ? { displayName: account.displayName, avatar: account.avatar ?? '' } : {})
   )
+  changes.reset()
   formRef.value?.clearValidate()
 }
 watch(() => user.userInfo, restore, { immediate: true })
@@ -70,7 +84,10 @@ async function save() {
       user.userInfo !== account
     )
       return
-    if (profiles.save(account, { ...form.value })) ElMessage.success(t('profile.saved'))
+    if (profiles.save(account, { ...form.value })) {
+      changes.reset()
+      ElMessage.success(t('profile.saved'))
+    }
   } finally {
     saving.value = false
   }
@@ -132,7 +149,7 @@ async function reset() {
         <p class="profile-summary__note">{{ t('profile.accountReadOnly') }}</p>
       </aside>
       <div class="management-page__table-card profile-content">
-        <ElTabs v-model="tab"
+        <ElTabs v-model="tab" :before-leave="beforeLeave"
           ><ElTabPane :label="t('profile.details')" name="details">
             <ElAlert
               :title="t('profile.localNotice')"
@@ -172,7 +189,7 @@ async function reset() {
               <div class="profile-actions">
                 <ElButton type="primary" native-type="submit" :loading="saving">{{
                   t('profile.saveLocal')
-                }}</ElButton><ElButton :disabled="saving" @click="restore">{{
+                }}</ElButton><ElButton :disabled="saving" @click="discard">{{
                   t('profile.discard')
                 }}</ElButton
                 ><ElButton text type="danger" :disabled="saving" @click="reset">{{
@@ -184,7 +201,7 @@ async function reset() {
             <AppPreferenceFields class="profile-preferences" show-reset />
           </ElTabPane>
           <ElTabPane :label="t('ui.changePassword')" name="password" lazy>
-            <ChangePasswordForm :active="tab === 'password'" />
+            <ChangePasswordForm ref="passwordForm" :active="tab === 'password'" />
           </ElTabPane>
           <ElTabPane :label="t('profile.sessions')" name="sessions" lazy>
             <SessionSettings v-if="tab === 'sessions'" />

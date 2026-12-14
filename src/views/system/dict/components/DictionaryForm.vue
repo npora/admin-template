@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useFormChanges } from '@/composables/useUnsavedChanges'
 import { useFormSubmit } from '@/composables/useFormSubmit'
 import { computed, nextTick, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -50,9 +51,17 @@ watch(
     Object.assign(form, defaults(), props.input ?? {})
     submission.reset(toInput())
     await nextTick()
+    changes.reset()
     formRef.value?.clearValidate()
   }
 )
+const changes = useFormChanges(
+  () => form,
+  () => props.modelValue
+)
+async function requestClose() {
+  if (!props.saving && (await changes.confirm())) close()
+}
 function close() {
   if (!props.saving) emit('update:modelValue', false)
 }
@@ -87,6 +96,7 @@ function submit() {
     :close-on-press-escape="!saving"
     :show-close="!saving"
     append-to-body
+    :before-close="requestClose"
     @update:model-value="close"
   >
     <ElForm
@@ -151,7 +161,7 @@ function submit() {
       <button type="submit" hidden tabindex="-1" />
     </ElForm>
     <template #footer
-      ><ElButton :disabled="saving || submission.submitting.value" @click="close">{{
+      ><ElButton :disabled="saving || submission.submitting.value" @click="requestClose">{{
         t('ui.cancel')
       }}</ElButton
       ><ElButton type="primary" :loading="saving || submission.submitting.value" @click="submit">{{

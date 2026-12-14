@@ -1,6 +1,12 @@
 import { computed, nextTick, ref } from 'vue'
 import { defineStore } from 'pinia'
 
+export function pageCacheLimit(value?: string) {
+  const raw = value?.trim() ?? ''
+  const limit = Number(raw)
+  return /^\d+$/.test(raw) && Number.isSafeInteger(limit) ? limit : 10
+}
+
 interface PageView {
   path: string
   cacheName: string
@@ -11,6 +17,7 @@ interface PageView {
 
 export const useViewsStore = defineStore('views', () => {
   const views = ref<PageView[]>([])
+  const limit = pageCacheLimit(import.meta.env.VITE_PAGE_CACHE_LIMIT)
   let nextId = 0
   const pendingRefreshes = new Map<string, Promise<void>>()
 
@@ -24,17 +31,21 @@ export const useViewsStore = defineStore('views', () => {
 
   function trackView(path: string, keepAlive: boolean): void {
     const existing = findView(path)
-    if (existing) {
-      existing.keepAlive = keepAlive
-      return
-    }
-    views.value.push({
-      path,
-      cacheName: `PageView${++nextId}`,
-      keepAlive,
-      version: 0,
-      refreshing: false
-    })
+    // 最近访问的页面排在末尾。只保留指定数量的非活跃缓存，标签由 tabs 独立维护。
+    const retained = views.value.filter((view) => view.path !== path && view.keepAlive)
+    const evicted = retained.splice(0, Math.max(0, retained.length - limit))
+    for (const view of evicted) pendingRefreshes.delete(view.path)
+    if (existing) existing.keepAlive = keepAlive
+    views.value = [
+      ...retained,
+      existing ?? {
+        path,
+        cacheName: `PageView${++nextId}`,
+        keepAlive,
+        version: 0,
+        refreshing: false
+      }
+    ]
   }
 
   function getViewName(path: string): string | undefined {

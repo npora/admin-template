@@ -6,6 +6,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { computed } from 'vue'
 import { storeToRefs } from 'pinia'
 
+import { useDraftGuard } from '@/composables/useUnsavedChanges'
 import { useAppStore } from '@/store/modules/app'
 import { useTabsStore } from '@/store/modules/tabs'
 
@@ -32,47 +33,23 @@ function handleClick(path: string): void {
   void router.push(tab?.fullPath ?? path)
 }
 
-function handleClose(path: string): void {
+const canDiscard = useDraftGuard()
+
+async function handleClose(path: string): Promise<void> {
   const index = tabs.value.findIndex((item) => item.path === path)
+  if (index === -1 || tabs.value[index]?.fixed) return
 
-  if (index === -1) {
-    return
+  // 导航守卫允许离开后再删除标签，取消时保留当前实例和编辑内容。
+  if (path === route.path) {
+    const next = tabs.value[index + 1] ?? tabs.value[index - 1]
+    if (await router.push(next?.fullPath ?? next?.path ?? '/')) return
   }
-
-  const tab = tabs.value[index]
-
-  if (!tab || tab.fixed) {
-    return
-  }
-
-  const isActive = path === route.path
-
-  const removed = tabsStore.removeTab(path)
-
-  if (!removed || !isActive) {
-    return
-  }
-
-  navigateAfterClose(index)
-}
-
-function navigateAfterClose(index: number): void {
-  const nextTab = tabs.value[index] ?? tabs.value[index - 1]
-
-  if (nextTab) {
-    void router.push(nextTab.fullPath ?? nextTab.path)
-    return
-  }
-
-  void router.push('/')
+  tabsStore.removeTab(path)
 }
 
 async function handleRefresh(tab: TabItem): Promise<void> {
-  if (route.path !== tab.path) {
-    await router.push(tab.fullPath ?? tab.path)
-  }
-
-  await tabsStore.refreshTab(tab.path)
+  if (route.path !== tab.path && (await router.push(tab.fullPath ?? tab.path))) return
+  if (route.path === tab.path && (await canDiscard())) await tabsStore.refreshTab(tab.path)
 }
 
 async function handleContextCommand(
@@ -84,39 +61,19 @@ async function handleContextCommand(
     return
   }
 
-  if (command === 'close') {
-    handleClose(tab.path)
-    return
-  }
+  if (command === 'close') return handleClose(tab.path)
 
+  const currentFixed = tabs.value.some((item) => item.fixed && item.path === route.path)
   if (command === 'closeOthers') {
+    if (!currentFixed && route.path !== tab.path && (await router.push(tab.fullPath ?? tab.path)))
+      return
     tabsStore.removeOtherTabs(tab.path)
-
-    if (route.path !== tab.path && !tabs.value.some((item) => item.path === route.path)) {
-      await router.push(tab.fullPath ?? tab.path)
-    }
-
-    return
   }
 
   if (command === 'closeAll') {
+    const first = tabs.value.find((item) => item.fixed)
+    if (!currentFixed && (await router.push(first?.fullPath ?? first?.path ?? '/'))) return
     tabsStore.removeAllTabs()
-
-    const currentExists = tabs.value.some((item) => item.path === route.path)
-
-    if (currentExists) {
-      return
-    }
-
-    const firstTab = tabs.value[0]
-
-    if (firstTab) {
-      await router.push(firstTab.fullPath ?? firstTab.path)
-
-      return
-    }
-
-    await router.push('/')
   }
 }
 </script>

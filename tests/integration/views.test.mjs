@@ -63,6 +63,13 @@ const generatedPath = fileURLToPath(new URL(`.check-app-main-${process.pid}.ts`,
 const { descriptor } = parse(await readFile(filename, 'utf8'), { filename })
 const compiled = compileScript(descriptor, { id: 'check-app-main', inlineTemplate: true })
 await writeFile(generatedPath, compiled.content)
+const tabsFilename = filename.replace('/AppMain/', '/AppTabs/')
+const tabsPath = generatedPath.replace('app-main', 'app-tabs')
+const tabsFile = parse(await readFile(tabsFilename, 'utf8'), { filename: tabsFilename })
+await writeFile(
+  tabsPath,
+  compileScript(tabsFile.descriptor, { id: 'check-app-tabs', inlineTemplate: true }).content
+)
 let server
 let app
 try {
@@ -70,8 +77,15 @@ try {
   const { default: AppMain } = await server.ssrLoadModule(
     `/tests/integration/.check-app-main-${process.pid}.ts`
   )
+  const { default: AppTabs } = await server.ssrLoadModule(
+    `/tests/integration/.check-app-tabs-${process.pid}.ts`
+  )
+  const { i18n } = await server.ssrLoadModule('/src/locales/index.ts')
+  const showTabs = ref(false)
   const { pinia } = await server.ssrLoadModule('/src/store/index.ts')
-  const { useViewsStore } = await server.ssrLoadModule('/src/store/modules/views/index.ts')
+  const { useViewsStore, pageCacheLimit } = await server.ssrLoadModule(
+    '/src/store/modules/views/index.ts'
+  )
   const { useTabsStore } = await server.ssrLoadModule('/src/store/modules/tabs/index.ts')
   const { usePermissionStore } = await server.ssrLoadModule(
     '/src/store/modules/permission/index.ts'
@@ -79,6 +93,11 @@ try {
   usePermissionStore(pinia).setReady(true)
   const views = useViewsStore(pinia)
   const tabs = useTabsStore(pinia)
+  const { provideDraftGuard, useFormChanges } = await server.ssrLoadModule(
+    '/src/composables/useUnsavedChanges.ts'
+  )
+  let prompts = 0,
+    accept = false
   const instances = new Map()
   const unmounted = new Set()
   let nextInstance = 0
@@ -88,6 +107,11 @@ try {
     setup() {
       const path = useRoute().path
       const instance = { id: ++nextInstance, value: ref('') }
+      if (path === '/users/120') {
+        const changes = useFormChanges(() => instance.value.value)
+        changes.reset()
+        instance.save = changes.reset
+      }
       instances.set(path, instance)
       onUnmounted(() => unmounted.add(instance.id))
       return () => h('input', { value: instance.value.value })
@@ -129,11 +153,30 @@ try {
     await nextTick()
   }
   await go('/users/1?from=deep')
-  app = renderer.createApp({ render: () => h(RouterView) })
+  app = renderer.createApp({
+    setup() {
+      provideDraftGuard(async () => {
+        prompts++
+        return accept
+      })
+      return () => h('layout', [h(RouterView), showTabs.value ? h(AppTabs) : null])
+    }
+  })
   const warnings = []
   app.config.warnHandler = (message) => warnings.push(message)
-  app.use(pinia).use(router)
-  app.mount(node('root'))
+  app.use(pinia).use(router).use(i18n)
+  app.component(
+    'ElDropdown',
+    defineComponent({
+      setup(_, { attrs, slots }) {
+        return () => h('dropdown', { command: attrs.onCommand }, slots.default?.())
+      }
+    })
+  )
+  app.component('ElDropdownMenu', { render: () => null })
+  app.component('ElDropdownItem', { render: () => null })
+  const root = node('root')
+  app.mount(root)
   await nextTick()
   assert.equal(
     tabs.tabs.some((tab) => tab.path === '/dashboard' && tab.fixed),
@@ -248,6 +291,71 @@ try {
   assert.equal(views.cachedViews.length, 0)
   assert.equal(views.views.length, 0)
   assert.equal(tabs.tabs.length, 0)
+  assert.equal(pageCacheLimit('0'), 0)
+  assert.equal(pageCacheLimit('12'), 12)
+  for (const input of ['', ' -1', 'NaN', '1.5', '1e2', '0x12'])
+    assert.equal(pageCacheLimit(input), 10)
+  // 120 个地址共享同一个组件；标签和 KeepAlive 实例应分别计数。
+  const limit = pageCacheLimit()
+  for (let i = 1; i <= 120; i++) {
+    await go('/users/' + i)
+    assert.ok(views.cachedViews.length <= limit + 1)
+  }
+  assert.equal(tabs.tabs.filter((tab) => tab.path.startsWith('/users/')).length, 120)
+  assert.equal(views.cachedViews.length, Math.min(limit + 1, 120))
+  if (limit === 10) {
+    assert.ok(unmounted.has(instances.get('/users/109').id))
+    const recent = instances.get('/users/110')
+    await go('/users/110')
+    await go('/users/121')
+    assert.ok(!unmounted.has(recent.id))
+    assert.ok(unmounted.has(instances.get('/users/111').id))
+    await go('/users/120')
+  }
+  showTabs.value = true
+  await nextTick()
+  const flatten = (item) => [item, ...item.children.flatMap(flatten)]
+  const dropdowns = flatten(root).filter((item) => item.type === 'dropdown')
+  const current = dropdowns[tabs.tabs.findIndex((tab) => tab.path === '/users/120')]
+  const edit = instances.get('/users/120')
+  globalThis.window = new EventTarget()
+  const unloading = () => {
+    const event = new Event('beforeunload', { cancelable: true })
+    Object.defineProperty(event, 'returnValue', { writable: true })
+    return window.dispatchEvent(event)
+  }
+  assert.ok(unloading())
+  edit.value.value = 'draft'
+  assert.ok(!unloading())
+  for (const command of ['close', 'refresh', 'closeAll']) await current.props.command(command)
+  await dropdowns[0].props.command('closeOthers')
+  assert.equal(prompts, 4)
+  assert.ok(tabs.tabs.some((tab) => tab.path === '/users/120'))
+  assert.equal(instances.get('/users/120'), edit)
+  showTabs.value = false
+  prompts = 0
+  await nextTick()
+  await go('/dashboard')
+  assert.equal(router.currentRoute.value.path, '/users/120')
+  assert.equal(edit.value.value, 'draft')
+  assert.equal(prompts, 1)
+  accept = true
+  await go('/dashboard')
+  assert.equal(prompts, 2)
+  assert.ok(unmounted.has(edit.id))
+  assert.ok(unloading())
+  await go('/users/120')
+  const saved = instances.get('/users/120')
+  saved.value.value = 'saved'
+  assert.ok(!unloading())
+  saved.save()
+  assert.ok(unloading())
+  delete globalThis.window
+  await go('/dashboard')
+  assert.equal(prompts, 2)
+  tabs.clear()
+  await nextTick()
+  assert.ok(unmounted.has(saved.id))
   assert.deepEqual(warnings, [])
   console.log(
     '通过：无标签栏缓存、组件名独立、参数路径隔离、query/hash 记录、关闭淘汰、当前/后台刷新、隐藏页、批量关闭与清理竞态。'
@@ -258,5 +366,6 @@ try {
   } finally {
     await server?.close()
     await unlink(generatedPath)
+    await unlink(tabsPath)
   }
 }

@@ -1,4 +1,6 @@
 {
+  "unsavedChanges": "有未保存的修改，确定放弃吗？",
+  "discardChanges": "放弃修改",
   "lockPassword": "锁屏密码",
   "lockPasswordHint": "设置 6–128 个字符的锁屏密码，请勿使用账号密码。",
   "lockPasswordLength": "锁屏密码须为 6–128 个字符。",
@@ -367,6 +369,9 @@
   "metricItemUnit": "个",
   "pageLoading": "正在加载页面",
   "startupLoading": "正在加载",
+  "pageLoadErrorTitle": "页面资源加载失败",
+  "pageLoadOffline": "当前网络已断开。请在恢复连接后刷新页面。",
+  "pageLoadFailed": "网络异常或版本更新可能导致页面无法加载。请先保存正在编辑的内容，再刷新页面。",
   "appUpdateTitle": "检测到版本更新",
   "appUpdateMessage": "新版本已发布，刷新网页后即可使用。请先保存正在编辑的内容。",
   "appUpdateRefresh": "刷新网页",

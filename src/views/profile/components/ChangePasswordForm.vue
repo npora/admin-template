@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useUnsavedChanges, confirmDiscard } from '@/composables/useUnsavedChanges'
 import { computed, onScopeDispose, reactive, ref, watch } from 'vue'
 import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
 import { useI18n } from 'vue-i18n'
@@ -14,6 +15,9 @@ const user = useUserStore()
 const session = useSession()
 const formRef = ref<FormInstance>()
 const form = reactive({ currentPassword: '', totpCode: '', newPassword: '', confirmation: '' })
+const changed = () => props.active && Object.values(form).some(Boolean)
+useUnsavedChanges(changed)
+defineExpose({ confirmLeave: () => !changed() || confirmDiscard() })
 const requiresTotp = ref<boolean>()
 const busy = ref(false)
 let controller: AbortController | undefined

@@ -5,6 +5,7 @@ import { computed } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useRoute } from 'vue-router'
 
+import { provideDraftGuard } from '@/composables/useUnsavedChanges'
 import { appConfig } from '@/config/app'
 import { useAppStore } from '@/store/modules/app'
 import { usePermissionStore } from '@/store/modules/permission'
@@ -17,6 +18,7 @@ import AppSidebar from '@/layout/components/AppSidebar/index.vue'
 import AppTabs from '@/layout/components/AppTabs/index.vue'
 import { containsMenuPath } from './menu'
 
+provideDraftGuard()
 const appStore = useAppStore()
 const route = useRoute()
 const { sidebarOpened, isMobile, isDark, settings } = storeToRefs(appStore)

@@ -8,7 +8,12 @@ MySQL 8.0.16+ 的初始化顺序：
 2. [02-seed.sql](../../database/mysql/02-seed.sql)：基础部门、角色、系统菜单、按钮权限与授权，不含演示用户和示例页面。
 3. [03-dictionaries.sql](../../database/mysql/03-dictionaries.sql)：字典类型、数据、基础选项及菜单权限。
 4. [04-query-indexes.sql](../../database/mysql/04-query-indexes.sql)：核心列表、状态筛选和树形查询联合索引。
-5. 可选 [05-authenticator.sql](../../database/mysql/05-authenticator.sql)：验证器加密密钥、绑定及防重放状态。
+5. [06-sort-indexes.sql](../../database/mysql/06-sort-indexes.sql) 和 [07-recent-users-index.sql](../../database/mysql/07-recent-users-index.sql) 补齐排序和最近用户索引。
+
+按功能选择扩展脚本。
+
+- [08-audit-logs.sql](../../database/mysql/08-audit-logs.sql) 启用审计表和权限。之后可按需执行 [09-session-management.sql](../../database/mysql/09-session-management.sql) 和 [10-audit-lookup-indexes.sql](../../database/mysql/10-audit-lookup-indexes.sql)。
+- 可选 [05-authenticator.sql](../../database/mysql/05-authenticator.sql)：验证器加密密钥、绑定及防重放状态。
 
 执行命令、权限范围、账号初始化与已有数据库的处理方式见 [MySQL 使用说明](../../database/mysql/README.md)。脚本不会删除或覆盖已有表；原 `docs/database/schema.sql` 的表结构已迁移到上述正式目录，不再维护重复副本。
 

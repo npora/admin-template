@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useFormChanges } from '@/composables/useUnsavedChanges'
 import { useI18n } from 'vue-i18n'
 
 import { nextTick, onScopeDispose, ref, watch } from 'vue'
@@ -22,6 +23,11 @@ const loading = ref(false),
   failed = ref(false),
   ready = ref(false)
 let version = 0
+const selectedIds = ref<number[]>([])
+const changes = useFormChanges(
+  () => selectedIds.value,
+  () => props.modelValue && ready.value
+)
 let initialIds = ''
 const checkedIds = () =>
   [...new Set(treeRef.value?.getCheckedKeys(false).map(Number) ?? [])].sort((a, b) => a - b)
@@ -45,7 +51,9 @@ async function load() {
     if (current !== version || token !== getTokenVersion() || !props.modelValue) return
     if (!treeRef.value) throw new Error(t('ui.permissionTreeIsNotReady'))
     treeRef.value.setCheckedKeys(ids)
-    initialIds = JSON.stringify(checkedIds())
+    selectedIds.value = checkedIds()
+    changes.reset()
+    initialIds = JSON.stringify(selectedIds.value)
     ready.value = true
   } catch (error) {
     if (current === version && token === getTokenVersion() && props.modelValue) {
@@ -66,6 +74,9 @@ watch(
     }
   }
 )
+async function requestClose() {
+  if (!saving.value && (await changes.confirm())) close()
+}
 function close() {
   if (!saving.value) emit('update:modelValue', false)
 }
@@ -97,6 +108,7 @@ function updateBranch(menu: ManagedMenu) {
     }
   }
   instance.setCheckedKeys([...selected])
+  selectedIds.value = checkedIds()
 }
 
 async function submit() {
@@ -137,6 +149,7 @@ async function submit() {
     :close-on-press-escape="!saving"
     :show-close="!saving"
     append-to-body
+    :before-close="requestClose"
     @update:model-value="close"
   >
     <ElAlert
@@ -184,7 +197,7 @@ async function submit() {
       </ElTree>
     </div>
     <template #footer
-      ><ElButton :disabled="saving" @click="close">{{ t('ui.cancel') }}</ElButton
+      ><ElButton :disabled="saving" @click="requestClose">{{ t('ui.cancel') }}</ElButton
       ><ElButton
         type="primary"
         :disabled="!ready || loading || failed"

@@ -17,6 +17,7 @@ import {
 } from '@element-plus/icons-vue'
 
 import { handleRequestError } from '@/api/errors/handling'
+import { useDraftGuard } from '@/composables/useUnsavedChanges'
 import { useFullscreen } from '@/composables/useFullscreen'
 import { useSession } from '@/composables/useSession'
 import { useAppStore } from '@/store/modules/app'
@@ -46,11 +47,13 @@ const AppMenuSearch = defineAsyncComponent(
 const { isFullscreen, isSupported, toggleFullscreen } = useFullscreen()
 
 const { logout, refreshAuthorization } = useSession()
+const canDiscard = useDraftGuard()
 const refreshingPermissions = ref(false)
 async function handleRefreshPermissions() {
   if (refreshingPermissions.value) return
   refreshingPermissions.value = true
   try {
+    if (!(await canDiscard())) return
     if (await refreshAuthorization()) ElMessage.success(t('ui.permissionsUpdated'))
   } catch (error) {
     handleRequestError(error)
@@ -103,7 +106,7 @@ async function handleLogout(): Promise<void> {
       () => true,
       () => false
     )
-    if (confirmed) await logout()
+    if (confirmed && (await canDiscard())) await logout()
   } finally {
     signingOut.value = false
   }

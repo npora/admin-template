@@ -11,7 +11,7 @@
     "vite"
   ],
   "private": true,
-  "version": "1.0.30",
+  "version": "1.1.0",
   "type": "module",
   "scripts": {
     "dev": "vite",

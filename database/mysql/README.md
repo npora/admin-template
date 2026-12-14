@@ -1,5 +1,7 @@
 # MySQL 权限模型初始化
 
+**先选择初始化或升级。** 空库可以用 `init.sh` 顺序导入 01–04、06、07。已有数据库只执行缺失的迁移。05 和 08–10 按功能选用，09、10 均依赖 08。
+
 适用数据库：MySQL 8.0.16+，InnoDB，utf8mb4。本目录是正式脚手架内容，与展示页面和可选测试后端独立。
 
 所有绝对时间字段使用 `BIGINT` 保存 Unix 毫秒，与 `Date.now()` 单位一致；`created_at`、`updated_at` 的默认值为当前毫秒时间，`deleted_at` 和 `last_login_at` 未发生时为 `NULL`。`BIGINT` 不使用 `ON UPDATE CURRENT_TIMESTAMP`，后端每次写入显式维护 `updated_at`。
