@@ -11,11 +11,9 @@ import 'element-plus/es/components/notification/style/css'
 import { Lock, User } from '@element-plus/icons-vue'
 
 import { getLoginRedirect } from '@/router/utils/path'
-import { handleRequestError } from '@/api/errors/handling'
+import { getRetryDeadline, handleRequestError, requiresAuthenticator } from '@/api/errors/handling'
 import { useSession } from '@/composables/useSession'
 import { useUserStore } from '@/store/modules/user'
-import { isApiError } from '@/api/errors/ApiError'
-import { isRequestError } from '@npora/request/core'
 
 import type { FormInstance, FormRules } from 'element-plus'
 
@@ -76,12 +74,9 @@ const rules = computed<FormRules<LoginForm>>(() => ({
 const redirect = computed(() => getLoginRedirect(route.query.redirect))
 
 function showRetryCountdown(error: unknown): void {
-  if (disposed || !isRequestError(error) || error.status !== 429) return
-  const value = error.response?.headers.get('retry-after')?.trim()
-  if (!value) return
-  const now = Date.now()
-  const deadline = /^\d+$/.test(value) ? now + Number(value) * 1000 : Date.parse(value)
-  if (!Number.isSafeInteger(deadline) || deadline <= now) return
+  if (disposed) return
+  const deadline = getRetryDeadline(error)
+  if (!deadline) return
 
   clearTimeout(retryTimer)
   function tick() {
@@ -122,15 +117,7 @@ async function handleSubmit(): Promise<void> {
     await router.replace(redirect.value)
   } catch (error) {
     showRetryCountdown(error)
-    if (
-      (isApiError(error) && error.code === 10003) ||
-      (isRequestError(error) &&
-        typeof error.data === 'object' &&
-        error.data !== null &&
-        'code' in error.data &&
-        error.data.code === 10003)
-    )
-      showAuthenticator.value = true
+    if (requiresAuthenticator(error)) showAuthenticator.value = true
     handleRequestError(error)
   } finally {
     loading.value = false

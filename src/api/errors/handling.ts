@@ -39,6 +39,27 @@ export function isNotFoundError(error: unknown): boolean {
   return isApiError(error) && [404, '404'].includes(error.code)
 }
 
+export function requiresAuthenticator(error: unknown): boolean {
+  if (isApiError(error)) return error.code === 10003 || error.code === '10003'
+  if (!isRequestError(error)) return false
+  const body = error.data
+  return (
+    !!body &&
+    typeof body === 'object' &&
+    'code' in body &&
+    (body.code === 10003 || body.code === '10003')
+  )
+}
+
+/** 仅在限流响应明确指定未来重试时间时禁用登录。 */
+export function getRetryDeadline(error: unknown, now = Date.now()): number {
+  if (!isRequestError(error) || error.status !== 429) return 0
+  const value = error.response?.headers.get('retry-after')?.trim()
+  if (!value) return 0
+  const deadline = /^\d+$/.test(value) ? now + Number(value) * 1000 : Date.parse(value)
+  return Number.isSafeInteger(deadline) && deadline > now ? deadline : 0
+}
+
 export function isCancelledRequest(error: unknown): boolean {
   return isRequestError(error) && error.code === 'ABORT_ERROR'
 }

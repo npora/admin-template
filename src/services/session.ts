@@ -1,3 +1,4 @@
+import { createRequestScope } from '@npora/request/scope'
 import type { Router } from 'vue-router'
 import { t } from '@/locales'
 
@@ -30,6 +31,7 @@ function createSession(router: Router) {
   let initializePromise: Promise<boolean> | undefined
   let removeRoutes: (() => void) | undefined
   let sessionVersion = 0
+  let sessionRequests = createRequestScope()
   let restoredToken: string | undefined
   let restoredTokenVersion: number | undefined
   let initializingTokenVersion: number | undefined
@@ -39,6 +41,8 @@ function createSession(router: Router) {
 
   function resetState(): void {
     sessionVersion += 1
+    sessionRequests.abort()
+    sessionRequests = createRequestScope()
     initializePromise = undefined
     removeRoutes?.()
     removeRoutes = undefined
@@ -63,7 +67,7 @@ function createSession(router: Router) {
     tokenVersion: number
   ): Promise<boolean> {
     try {
-      const { user, routes: routeData } = await getSessionInfo()
+      const { user, routes: routeData } = await getSessionInfo(sessionRequests.signal)
 
       // 退出或切换账号后，不允许旧请求恢复已清理的会话。
       if (
@@ -132,7 +136,7 @@ function createSession(router: Router) {
   async function signIn(credentials: LoginRequest): Promise<void> {
     clearSession()
     const version = sessionVersion
-    const result = await login(credentials)
+    const result = await login(credentials, sessionRequests.signal)
     if (version !== sessionVersion) throw new Error(t('ui.signInCancelled'))
 
     tokenStorage.set(result.accessToken, credentials.rememberMe === true, result.expiresAt)

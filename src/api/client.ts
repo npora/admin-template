@@ -12,13 +12,12 @@ const clientOptions = {
   allowAbsoluteUrls: false,
   timeout: 10_000,
   totalTimeout: 30_000,
-  fetchOptions: { credentials: 'same-origin' }
+  fetchOptions: { credentials: 'same-origin', cache: 'no-store' }
 } as const
 
 export const publicRequest = createClient(clientOptions).use(requestErrorsPlugin(false))
 
-export const request = publicRequest
-  .extend()
+export const request = createClient(clientOptions)
   .use(authPlugin({ storage: tokenStorage }))
   .use(
     retryPlugin({

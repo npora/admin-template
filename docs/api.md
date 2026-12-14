@@ -6,7 +6,7 @@
 
 所有绝对时间统一返回 Unix 毫秒数字，例如 `createdAt`、`updatedAt`、`lastLoginAt`、`generatedAt`、`expiresAt`；没有发生的可空时间返回 `null`。不混用秒、ISO 字符串或格式化日期，前端显示时使用 `formatDate()`。软删除字段以 `null` 表示未删除，`0` 仍是有效时间戳，不能用真假值判断删除状态。
 
-项目使用 `@npora/request` 1.23.1 的 data-first API：`src/api/client.ts` 中的两个业务客户端会在 `onResponse` 中统一校验并解包响应。API 模块的泛型填写 `data` 的类型，调用方直接得到业务数据，不再读取 `.data` 或重复调用 `unwrapApiResponse`：
+项目使用 `@npora/request` 2.1 的 data-first API：`src/api/client.ts` 中的两个业务客户端会在 `onResponse` 中统一校验并解包响应。API 模块的泛型填写 `data` 的类型，调用方直接得到业务数据，不再读取 `.data` 或重复调用 `unwrapApiResponse`：
 
 ```ts
 return request.get<PageResult<ManagedUser>>('/system/users', {
@@ -37,7 +37,7 @@ HTTP 401，以及业务 code 为 `401`、`10002`（含字符串形式），表�
 
 Worker 登录签发随机不透明 Token，D1 只保存 Token 的哈希和到期时间。受保护接口要求 `Authorization: Bearer <accessToken>`，后端独立验证会话及接口权限。
 
-登录超过限制时返回 HTTP 429 和 `Retry-After`，前端据此显示剩余等待时间，等待期间暂停提交。
+登录超过限制时返回 HTTP 429 和 `Retry-After`。前端接受等待秒数或未来的 HTTP 日期，倒计时期间暂停提交。缺失、无效或已过期的值不会锁定登录按钮。
 
 当前前端优先读取 `/auth/session`。旧后端返回 HTTP 404 时，沿用 `/auth/user` 与 `/auth/routes`。
 
@@ -91,7 +91,7 @@ Worker 登录签发随机不透明 Token，D1 只保存 Token 的哈希和到期
 
 菜单请求类型见 `src/api/types/menu.ts`，包含 SQL 对应的路由、查询参数、显示、缓存、排序和状态字段。节点类型是 `1=目录`、`2=页面`、`3=按钮`。目录与页面只能挂在目录下，按钮必须挂在页面下；按钮的路由字段为 `null`。接口拒绝循环父级、重定向循环、冲突路径/名称/权限码，以及不存在的组件和授权目标。
 
-客户端默认只允许 GET、HEAD、OPTIONS 读取请求重试；POST、PUT、PATCH、DELETE 写操作不自动重试，不需要在每个模块重复配置 `extensions.retry: 0`。业务错误、协议错误、超时与取消不重试；错误通知在请求最终结束后统一处理。删除使用软删除。由于 SQL 唯一索引不含 `deleted_at`，用户名、邮箱、手机号、角色编码、菜单路由名称和权限码在软删除后仍保留唯一性约束。完整字段映射和权限生效规则见 [RBAC 说明](rbac.md)。
+两个客户端均设置 `credentials: same-origin` 和 `cache: no-store`。登录、密码重置和旧令牌撤销使用公共客户端，不自动重试。认证客户端默认只允许 GET、HEAD、OPTIONS 读取请求重试；POST、PUT、PATCH、DELETE 写操作不自动重试，不需要在每个模块重复配置 `extensions.retry: 0`。业务错误、协议错误、超时与取消不重试；错误通知在请求最终结束后统一处理。删除使用软删除。由于 SQL 唯一索引不含 `deleted_at`，用户名、邮箱、手机号、角色编码、菜单路由名称和权限码在软删除后仍保留唯一性约束。完整字段映射和权限生效规则见 [RBAC 说明](rbac.md)。
 
 ## 部门管理
 

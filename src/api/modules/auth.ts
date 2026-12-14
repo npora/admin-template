@@ -13,24 +13,28 @@ import type {
   AuthenticatorSetup
 } from '../types/auth'
 
-export async function login(data: LoginRequest): Promise<LoginResult> {
-  return publicRequest.post<LoginResult>('/auth/login', {
-    json: data
-  })
+export function login(json: LoginRequest, signal?: AbortSignal) {
+  return publicRequest.post<LoginResult>('/auth/login', { json, signal })
 }
 
-export async function getUserInfo(): Promise<UserInfoResult> {
-  return request.get<UserInfoResult>('/auth/user')
+export function getUserInfo(signal?: AbortSignal) {
+  return request.get<UserInfoResult>('/auth/user', { signal })
 }
 
-export async function getSessionInfo(): Promise<{ user: UserInfoResult; routes: DynamicRoute[] }> {
+interface SessionInfo {
+  user: UserInfoResult
+  routes: DynamicRoute[]
+}
+
+export async function getSessionInfo(signal?: AbortSignal): Promise<SessionInfo> {
   try {
-    return await request.get<{ user: UserInfoResult; routes: DynamicRoute[] }>('/auth/session', {
+    return await request.get<SessionInfo>('/auth/session', {
+      signal,
       context: { fallbackOnNotFound: true }
     })
   } catch (error) {
-    if (!isNotFoundError(error)) throw error
-    const [user, routes] = await Promise.all([getUserInfo(), getDynamicRoutes()])
+    if (signal?.aborted || !isNotFoundError(error)) throw error
+    const [user, routes] = await Promise.all([getUserInfo(signal), getDynamicRoutes(signal)])
     return { user, routes }
   }
 }

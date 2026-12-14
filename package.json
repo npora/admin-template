@@ -11,7 +11,7 @@
     "vite"
   ],
   "private": true,
-  "version": "1.1.0",
+  "version": "1.1.1",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -29,7 +29,7 @@
   },
   "dependencies": {
     "@element-plus/icons-vue": "^2.3.2",
-    "@npora/request": "^1.23.4",
+    "@npora/request": "^2.1.0",
     "dayjs": "^1.11.23",
     "element-plus": "^2.14.5",
     "pinia": "^4.0.3",

@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { createTestServer, installMemoryStorage } from '../helpers/environment.mjs'
+import {
+  createStubRouter,
+  createTestServer,
+  installMemoryStorage,
+  waitFor
+} from '../helpers/environment.mjs'
 
 test('business clients unwrap once over Fetch, preserve metadata and reject invalid protocols', async (t) => {
   installMemoryStorage()
@@ -28,6 +33,7 @@ test('business clients unwrap once over Fetch, preserve metadata and reject inva
   assert.deepEqual(await request.get('/example', { query: { page: 2 } }), body.data)
   assert.ok(calls[0].url.endsWith('/api/example?page=2'))
   assert.equal(new Headers(calls[0].init.headers).get('authorization'), 'Bearer test-token')
+  assert.equal(calls[0].init.cache, 'no-store')
   const response = await request.getResponse('/example')
   assert.deepEqual(response.data, body.data)
   assert.equal(response.status, 200)
@@ -127,4 +133,93 @@ test('read retries settle once while writes and cancelled requests never replay'
   )
   await new Promise((resolve) => setTimeout(resolve, 150))
   assert.equal(calls, 1, 'cancellation during retry delay must prevent another dispatch')
+})
+
+test('session resets stop in-flight login and both legacy session reads without cancelling the replacement', async (t) => {
+  installMemoryStorage()
+  const server = await createTestServer()
+  t.after(() => server.close())
+  const load = (path) => server.ssrLoadModule('/src/' + path)
+  const { getSession } = await load('services/session.ts')
+  const { constantRoutes } = await load('router/routes/constant.ts')
+  const { tokenStorage } = await load('api/auth/token-storage.ts')
+  const { isCancelledRequest } = await load('api/errors/handling.ts')
+  const session = getSession(createStubRouter(constantRoutes))
+  const pending = []
+  const calls = []
+  const ok = (data) => Response.json({ code: 0, message: 'ok', data })
+  t.mock.method(globalThis, 'fetch', async (input, init) => {
+    const path = new URL(input, 'https://example.invalid').pathname
+    calls.push(path)
+    if (path.endsWith('/auth/session')) {
+      if (new Headers(init.headers).get('authorization') === 'Bearer replacement')
+        return ok({ user: { id: 2, roles: [], permissions: [] }, routes: [] })
+      return Response.json({}, { status: 404 })
+    }
+    pending.push(init.signal)
+    return new Promise((_, reject) =>
+      init.signal.addEventListener('abort', () => reject(init.signal.reason), { once: true })
+    )
+  })
+  const login = assert.rejects(
+    session.signIn({ username: 'fixture', password: 'placeholder' }),
+    isCancelledRequest
+  )
+  await waitFor(() => pending.length === 1)
+  session.clearSession()
+  assert.equal(pending[0].aborted, true)
+  await login
+  tokenStorage.set('previous')
+  const stale = assert.rejects(session.initialize(), isCancelledRequest)
+  await waitFor(() => pending.length === 3)
+  tokenStorage.set('replacement')
+  const fresh = session.initialize()
+  assert.ok(pending.every((signal) => signal.aborted))
+  await stale
+  assert.equal(await fresh, true)
+  assert.equal(tokenStorage.get(), 'replacement')
+  assert.deepEqual(calls, [
+    '/api/auth/login',
+    '/api/auth/session',
+    '/api/auth/user',
+    '/api/auth/routes',
+    '/api/auth/session'
+  ])
+})
+
+test('login handles retry-after, HTTP and business TOTP codes without replay', async (t) => {
+  installMemoryStorage()
+  const server = await createTestServer()
+  t.after(() => server.close())
+  const { login } = await server.ssrLoadModule('/src/api/modules/auth.ts')
+  const { getRetryDeadline, requiresAuthenticator } = await server.ssrLoadModule(
+    '/src/api/errors/handling.ts'
+  )
+  const now = Date.UTC(2026, 0, 1)
+  let calls = 0
+  let response
+  t.mock.method(globalThis, 'fetch', async () => {
+    calls++
+    return response
+  })
+  for (const [status, code, retry, delay, totp] of [
+    [429, 429, '60', 60000, false],
+    [429, 429, new Date(now + 5000).toUTCString(), 5000, false],
+    [429, 429, 'invalid', 0, false],
+    [429, 429, '0', 0, false],
+    [401, 10003, '60', 0, true],
+    [200, '10003', '60', 0, true]
+  ]) {
+    response = Response.json(
+      { code, message: 'fixture', data: null },
+      { status, headers: { 'retry-after': retry } }
+    )
+    const before = calls
+    await assert.rejects(login({ username: 'fixture', password: 'placeholder' }), (error) => {
+      assert.equal(getRetryDeadline(error, now), delay ? now + delay : 0)
+      assert.equal(requiresAuthenticator(error), totp)
+      return true
+    })
+    assert.equal(calls, before + 1)
+  }
 })
