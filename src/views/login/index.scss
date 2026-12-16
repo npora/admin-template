@@ -141,7 +141,7 @@
   margin: 10px 0 0;
   font-size: var(--np-font-size-base);
   line-height: 1.6;
-  color: var(--np-text-secondary);
+  color: var(--np-text-regular);
 }
 
 .login-page__form {
@@ -161,6 +161,11 @@
 }
 
 .login-page__demo {
+  :deep(.el-tag) {
+    color: var(--np-text-primary);
+    background-color: var(--np-primary-soft);
+  }
+
   small {
     flex-basis: 100%;
     font-size: 12px;
@@ -175,7 +180,7 @@
   flex-wrap: wrap;
   gap: 10px;
   margin: 16px 0 0;
-  color: var(--np-text-secondary);
+  color: var(--np-text-regular);
   font-size: 14px;
 }
 
@@ -193,6 +198,10 @@
 }
 
 @media (width <= 960px) {
+  :deep(.el-input__inner) {
+    font-size: 16px;
+  }
+
   .login-page__shell {
     display: flex;
   }

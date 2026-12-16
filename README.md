@@ -2,7 +2,7 @@
 
 面向中后台业务的 Vue 3 纯净模板，使用 TypeScript、Element Plus、Pinia 和 Vite。它提供可直接扩展的管理界面与前端能力，不捆绑演示后端或平台部署代码；项目可连接自有 API，并通过 MySQL 初始化和迁移脚本搭配对应后端。
 
-**1.2.0** 升级至 `@npora/request` 2.1，切换账号时自动取消旧的登录与会话恢复请求。查看[更新记录](CHANGELOG.md)。
+**1.2.1** 改善登录页文字对比度、移动端输入字号及屏幕阅读器对表单的识别。查看[更新记录](CHANGELOG.md)。
 
 ## 模板特性
 
@@ -46,7 +46,7 @@ GIF 使用隔离示例数据。公开演示通过 [Npora Online](https://github.
 npx @npora/create-admin@latest my-admin
 ```
 
-需要固定版本时，使用 `npx @npora/create-admin@1.2.0 my-admin --framework vue`。生成器只创建纯净项目，依赖和后端由你配置。
+需要固定版本时，使用 `npx @npora/create-admin@1.2.1 my-admin --framework vue`。生成器只创建纯净项目，依赖和后端由你配置。
 
 1. 进入 `my-admin`，使用自己的包管理器安装依赖。使用 npm 时执行 `npm ci`。
 2. 按 [MySQL 初始化说明](database/mysql/README.md) 建库，在后端创建首个管理员并实现[接口契约](docs/api.md)。验证器入口默认关闭。

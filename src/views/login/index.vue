@@ -126,7 +126,7 @@ async function handleSubmit(): Promise<void> {
 </script>
 
 <template>
-  <div class="login-page">
+  <main class="login-page">
     <div class="login-page__language"><LocaleSwitch /></div>
     <div class="login-page__decor login-page__decor--one" />
 
@@ -188,6 +188,7 @@ async function handleSubmit(): Promise<void> {
                 :prefix-icon="User"
                 autocomplete="username"
                 clearable
+                :aria-label="t('ui.username')"
                 :placeholder="t('ui.username')"
               />
             </ElFormItem>
@@ -197,6 +198,7 @@ async function handleSubmit(): Promise<void> {
                 v-model="form.password"
                 :prefix-icon="Lock"
                 autocomplete="current-password"
+                :aria-label="t('ui.password')"
                 :placeholder="t('ui.password')"
                 show-password
                 type="password"
@@ -245,7 +247,7 @@ async function handleSubmit(): Promise<void> {
         </div>
       </section>
     </div>
-  </div>
+  </main>
 </template>
 
 <style scoped lang="scss">
