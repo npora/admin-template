@@ -189,6 +189,8 @@
 }
 
 :deep(.el-input__wrapper) {
+  --el-input-placeholder-color: var(--np-text-regular);
+
   min-height: 46px;
   border-radius: 10px;
 }
