@@ -13,7 +13,7 @@ export function usePermission() {
       return false
     }
 
-    return checkPermission(permissions.value, value, mode)
+    return checkPermission(permissionStore.permissionSet, value, mode)
   }
 
   function hasRole(value: PermissionValue, mode: PermissionMode = 'any'): boolean {

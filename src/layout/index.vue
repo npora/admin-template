@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { ElWatermark } from 'element-plus'
 import 'element-plus/es/components/watermark/style/css'
-import { computed } from 'vue'
+import { computed, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useRoute } from 'vue-router'
 
 import { provideDraftGuard } from '@/composables/useUnsavedChanges'
-import { appConfig } from '@/config/app'
+import { t } from '@/locales'
+import { appConfig, demoEnabled } from '@/config/app'
 import { useAppStore } from '@/store/modules/app'
 import { usePermissionStore } from '@/store/modules/permission'
 
@@ -36,6 +37,21 @@ const showSidebar = computed(
     menuLayout.value === 'sidebar' ||
     (menuLayout.value === 'mixed' && sidebarItems.value.length > 0)
 )
+const drawerOpen = computed(() => showSidebar.value && isMobile.value && sidebarOpened.value)
+watch(
+  drawerOpen,
+  (opened) => {
+    if (opened) document.getElementById('app-sidebar')?.focus()
+  },
+  { flush: 'post' }
+)
+
+function dismissDrawer() {
+  if (!drawerOpen.value) return
+  appStore.closeSidebar()
+  document.getElementById('sidebar-trigger')?.focus()
+}
+
 const watermarkFont = computed(() => ({
   color: isDark.value ? 'rgba(228, 235, 247, 0.12)' : 'rgba(36, 50, 75, 0.12)',
   fontSize: 14
@@ -43,7 +59,11 @@ const watermarkFont = computed(() => ({
 </script>
 
 <template>
-  <div class="app-layout" :class="{ 'is-horizontal': menuLayout !== 'sidebar' }">
+  <div
+    @keydown.esc="dismissDrawer"
+    class="app-layout"
+    :class="{ 'is-horizontal': menuLayout !== 'sidebar' }"
+  >
     <AppHeader class="app-layout__header" :show-sidebar-toggle="showSidebar">
       <template v-if="menuLayout !== 'sidebar'" #navigation>
         <div class="app-layout__top-navigation">
@@ -65,10 +85,11 @@ const watermarkFont = computed(() => ({
       :section="menuLayout === 'mixed'"
     />
 
-    <div v-if="isMobile && sidebarOpened" class="app-layout__mask" @click="appStore.closeSidebar" />
+    <div v-if="drawerOpen" class="app-layout__mask" @click="dismissDrawer" />
 
-    <div class="app-layout__container">
+    <div :inert="drawerOpen" class="app-layout__container">
       <AppTabs v-if="!isMobile && settings.layout.showTabs" />
+      <div v-if="demoEnabled" class="app-layout__demo" role="note">{{ t('ui.demoNotice') }}</div>
       <AppMain />
     </div>
 

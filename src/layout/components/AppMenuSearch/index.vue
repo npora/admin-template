@@ -53,14 +53,20 @@ function collect(items: MenuItem[], trail: string[] = []): SearchEntry[] {
 const entries = computed(() => collect(permissions.menus))
 const results = computed(() => {
   const terms = normalize(query.value).split(/\s+/).filter(Boolean)
-  return entries.value
-    .filter((entry) => terms.every((term) => entry.terms.includes(term)))
-    .slice(0, 12)
+  const matches: SearchEntry[] = []
+  for (const entry of entries.value) {
+    if (terms.every((term) => entry.terms.includes(term))) matches.push(entry)
+    if (matches.length === 12) break
+  }
+  return matches
 })
 
 watch(results, () => (active.value = 0))
 watch(open, (visible) => {
-  if (!visible) query.value = ''
+  if (!visible) {
+    active.value = 0
+    query.value = ''
+  }
 })
 
 function openPage(entry: SearchEntry): void {
@@ -69,7 +75,13 @@ function openPage(entry: SearchEntry): void {
 }
 
 async function handleKey(event: Event): Promise<void> {
-  if (!(event instanceof KeyboardEvent) || event.isComposing || !results.value.length) return
+  if (
+    !(event instanceof KeyboardEvent) ||
+    event.isComposing ||
+    event.keyCode === 229 ||
+    !results.value.length
+  )
+    return
   if (event.key === 'Enter') {
     event.preventDefault()
     const entry = results.value[active.value]

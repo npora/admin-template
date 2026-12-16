@@ -239,6 +239,7 @@ async function handleSubmit(): Promise<void> {
             <p v-if="demoEnabled" class="login-page__demo" role="note">
               <ElTag type="primary" effect="light">{{ t('ui.demo') }}</ElTag>
               <span>{{ t('ui.demoCredentialsHint') }}</span>
+              <small>{{ t('ui.demoNotice') }}</small>
             </p>
           </ElForm>
         </div>

@@ -18,12 +18,12 @@ npm run build
 
 ## 配置页面回退与 API 转发
 
-| 请求                            | 应返回的内容                                                    |
-| ------------------------------- | --------------------------------------------------------------- |
-| `/`、`/login`、`/system/user`   | 前端页面；直接访问或刷新深层路径时回退 `index.html`             |
-| `/assets/js/…`、`/assets/css/…` | 实际静态文件；文件不存在时返回 404                              |
-| `/api/auth/login`               | 真实后端的 `/auth/login`，保留 POST 请求体和响应状态            |
-| `/api/system/users`             | 真实后端的 `/system/users`，保留查询参数和 Authorization 请求头 |
+| 请求                            | 应返回的内容                                                        |
+| ------------------------------- | ------------------------------------------------------------------- |
+| `/`、`/login`、`/system/user`   | 前端页面；直接访问或刷新深层路径时回退 `index.html`                 |
+| `/assets/js/…`、`/assets/css/…` | 实际静态文件；文件不存在时返回 404                                  |
+| `/api/auth/login`               | 真实后端的 `/api/auth/login`，保留 POST 请求体和响应状态            |
+| `/api/system/users`             | 真实后端的 `/api/system/users`，保留查询参数和 Authorization 请求头 |
 
 `VITE_API_URL` 配置 Vite 代理目标，不会让部署后的静态文件自动获得反向代理。生产由站点服务器或网关转发 `/api`。若修改 `VITE_API_PREFIX`，同时更新转发规则并重新构建。
 
@@ -43,8 +43,8 @@ server {
     }
 
     location ^~ /api/ {
-        # 末尾 / 去掉 /api/ 前缀，与开发代理保持一致。
-        proxy_pass http://127.0.0.1:8080/;
+        # 保留 /api/ 前缀。旧版后端需要移除前缀时在地址末尾加 /。
+        proxy_pass http://127.0.0.1:8080;
         proxy_set_header Host $proxy_host;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;

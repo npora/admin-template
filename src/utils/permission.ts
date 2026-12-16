@@ -11,7 +11,7 @@ function normalizePermission(value: PermissionValue): string[] {
 }
 
 export function checkPermission(
-  permissions: readonly string[],
+  permissions: readonly string[] | ReadonlySet<string>,
   value: PermissionValue,
   mode: PermissionMode = 'any'
 ): boolean {
@@ -21,13 +21,15 @@ export function checkPermission(
     return false
   }
 
-  if (permissions.includes('*')) {
+  const has = (code: string) =>
+    'has' in permissions ? permissions.has(code) : permissions.includes(code)
+  if (has('*')) {
     return true
   }
 
   if (mode === 'all') {
-    return required.every((permission) => permissions.includes(permission))
+    return required.every(has)
   }
 
-  return required.some((permission) => permissions.includes(permission))
+  return required.some(has)
 }

@@ -39,7 +39,7 @@ API 函数、DTO、协议分别位于 `src/api/modules/`、`src/api/types/`、`s
 | `VITE_AUTHENTICATOR_ENABLED`  | 验证器界面入口，默认 `false`，后端独立校验绑定状态 |
 | `VITE_PASSWORD_RESET_CONTACT` | 忘记密码时展示的管理员联系方式，可留空             |
 
-开发与本地预览只转发 API 前缀本身和它的子路径，转发时去掉该前缀并保留查询参数。生产静态文件的反向代理由站点服务器或网关配置。任何 `VITE_*` 值都不能用于保存密码或服务端密钥。语言与 Element Plus 文案放在 `src/config/i18n.ts` 和 `src/locales/`；默认时区放在 `src/config/datetime.ts`，时区枚举放在 `src/types/timezone.ts`，均不需要环境变量或数据库。日期显示与时间区间用法见 [多语言与时区](i18n.md)。
+开发与本地预览只转发 API 前缀本身和它的子路径，默认保留前缀和查询参数。若旧后端不接收前缀，设置 `VITE_API_STRIP_PREFIX=true` 后重启 Vite。生产静态文件的反向代理由站点服务器或网关配置。任何 `VITE_*` 值都不能用于保存密码或服务端密钥。语言与 Element Plus 文案放在 `src/config/i18n.ts` 和 `src/locales/`；默认时区放在 `src/config/datetime.ts`，时区枚举放在 `src/types/timezone.ts`，均不需要环境变量或数据库。日期显示与时间区间用法见 [多语言与时区](i18n.md)。
 
 ## 新增页面
 

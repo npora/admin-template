@@ -161,6 +161,14 @@
 }
 
 .login-page__demo {
+  small {
+    flex-basis: 100%;
+    font-size: 12px;
+    line-height: 1.6;
+    text-align: center;
+    color: var(--np-text-regular);
+  }
+
   display: flex;
   align-items: center;
   justify-content: center;

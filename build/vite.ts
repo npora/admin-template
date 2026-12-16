@@ -79,6 +79,7 @@ export function coreConfig(
           },
 
           rewrite: (path) => {
+            if (env.VITE_API_STRIP_PREFIX !== 'true') return path
             const suffix = path.slice(apiPrefix.length)
             return suffix.startsWith('/') ? suffix : `/${suffix}`
           }

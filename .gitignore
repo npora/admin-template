@@ -36,3 +36,6 @@ report.html
 coverage/
 tests/integration/.check-app-main-*.ts
 .pnpm-store/
+
+# Local demo acceptance build
+dist-demo/

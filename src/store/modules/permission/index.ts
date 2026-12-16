@@ -11,6 +11,7 @@ export const usePermissionStore = defineStore('permission', () => {
 
   const permissions = ref<PermissionCode[]>([])
 
+  const permissionSet = computed(() => new Set(permissions.value))
   const ready = ref(false)
   const dynamicRoutes = shallowRef<RouteRecordRaw[]>([])
   const menus = computed(() => createMenuTree([...constantRoutes, ...dynamicRoutes.value]))
@@ -50,6 +51,7 @@ export const usePermissionStore = defineStore('permission', () => {
   return {
     roles,
     permissions,
+    permissionSet,
     ready,
     menus,
     accessiblePageCount,

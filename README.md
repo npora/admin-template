@@ -2,7 +2,7 @@
 
 面向中后台业务的 Vue 3 纯净模板，使用 TypeScript、Element Plus、Pinia 和 Vite。它提供可直接扩展的管理界面与前端能力，不捆绑演示后端或平台部署代码；项目可连接自有 API，并通过 MySQL 初始化和迁移脚本搭配对应后端。
 
-**1.1.1** 升级至 `@npora/request` 2.1，切换账号时自动取消旧的登录与会话恢复请求。查看[更新记录](CHANGELOG.md)。
+**1.2.0** 升级至 `@npora/request` 2.1，切换账号时自动取消旧的登录与会话恢复请求。查看[更新记录](CHANGELOG.md)。
 
 ## 模板特性
 
@@ -46,11 +46,11 @@ GIF 使用隔离示例数据。公开演示通过 [Npora Online](https://github.
 npx @npora/create-admin@latest my-admin
 ```
 
-需要固定版本时，使用 `npx @npora/create-admin@1.1.1 my-admin --framework vue`。生成器只创建纯净项目，依赖和后端由你配置。
+需要固定版本时，使用 `npx @npora/create-admin@1.2.0 my-admin --framework vue`。生成器只创建纯净项目，依赖和后端由你配置。
 
 1. 进入 `my-admin`，使用自己的包管理器安装依赖。使用 npm 时执行 `npm ci`。
 2. 按 [MySQL 初始化说明](database/mysql/README.md) 建库，在后端创建首个管理员并实现[接口契约](docs/api.md)。验证器入口默认关闭。
-3. 在 `.env.development` 配置 `VITE_API_URL`，默认连接 `http://localhost:8080`。开发代理会把 `/api/auth/login` 转发到 `/auth/login`。
+3. 在 `.env.development` 配置 `VITE_API_URL`，默认连接 `http://localhost:8080`。开发代理会把 `/api/auth/login` 原样转发到 `/api/auth/login`。旧版后端若使用 `/auth/login`，在 `.env.development.local` 设置 `VITE_API_STRIP_PREFIX=true` 后重启 Vite。
 4. 运行 `npm run dev`，打开 `http://localhost:8000`。上线前执行 `npm run check:all` 和 `npm run build`，按[部署指南](docs/deployment.md)配置同源接口和前端路由回退。
 
 ## 与 React 模板的关系

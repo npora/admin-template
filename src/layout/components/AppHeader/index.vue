@@ -120,6 +120,9 @@ async function handleLogout(): Promise<void> {
         v-if="showSidebarToggle"
         text
         circle
+        id="sidebar-trigger"
+        :aria-expanded="sidebarOpened"
+        aria-controls="app-sidebar"
         :aria-label="sidebarLabel"
         @click="appStore.toggleSidebar"
       >

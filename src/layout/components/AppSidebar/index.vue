@@ -19,6 +19,9 @@ const menuCollapsed = computed(() => !isMobile.value && !sidebarOpened.value)
 
 <template>
   <aside
+    id="app-sidebar"
+    tabindex="-1"
+    :inert="isMobile && !sidebarOpened"
     class="app-sidebar"
     :class="{
       'is-collapsed': !isMobile && !sidebarOpened,
