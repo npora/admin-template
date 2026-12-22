@@ -1,6 +1,6 @@
 # SQL 模型与 RBAC
 
-正式模型为 [建表 SQL](../database/mysql/01-schema.sql) 和 [基础权限 SQL](../database/mysql/02-seed.sql)，执行方法见 [数据库初始化说明](../database/mysql/README.md)。本项目以后台前端脚手架为主，页面、DTO 和请求封装按这一契约组织；前端运行不会自动连接 MySQL 或执行 SQL。真实后端需要实现同一接口和数据库约束，测试后端属于可选参考实现。
+正式模型为 [建表 SQL](../database/mysql/01-schema.sql) 和 [基础权限 SQL](../database/mysql/02-seed.sql)，执行方法见 [数据库初始化说明](../database/mysql/README.md)。本项目以后台前端脚手架为主，页面、DTO 和请求封装按这一契约组织；前端运行不会自动连接 MySQL 或执行 SQL。真实后端需要实现同一接口和数据库约束，接口实现可参考[Go 和 Node.js 接入指南](https://www.npora.live/api-guide/)。
 
 ## 字段与数据源
 

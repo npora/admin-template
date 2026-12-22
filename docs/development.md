@@ -6,7 +6,7 @@ Vite 开发服务器默认监听 `http://localhost:8000`，端口被占用时会
 
 - `npm run dev`：核心模式，连接自己的后端。
 - `npm run check`：格式、类型与核心回归。
-- `npm run check:all`：完整仓库维护检查。
+- `npm run check:all`：完整仓库还会运行发布工具测试，生成项目中等同于 `npm run check`。
 
 没有 Mock 模式或 Mock 开关；所有业务请求走同一 HTTP 客户端。页面内部的任务数据、表单草稿不属于后端模拟。
 
@@ -35,6 +35,11 @@ API 函数、DTO、协议分别位于 `src/api/modules/`、`src/api/types/`、`s
 | `VITE_APP_TITLE`              | 应用标题，默认 `Npora Admin`                       |
 | `VITE_API_PREFIX`             | 同源 API 前缀，默认 `/api`                         |
 | `VITE_API_URL`                | Vite 开发与本地预览代理的目标地址                  |
+| `VITE_API_STRIP_PREFIX`       | 旧接口需要移除开发代理前缀时设为 `true`            |
+| `VITE_PWA_ENABLED`            | 默认 `true`，开启生产更新提示                      |
+| `VITE_PAGE_CACHE_LIMIT`       | 默认保留 10 个非活动页面实例，设为 0 关闭          |
+| `VITE_BUILD_COMPRESS`         | 默认开启 gzip 副本，设为 `false` 关闭              |
+| `VITE_BUILD_ANALYZE`          | 设为 `true` 生成分块体积报告，默认关闭             |
 | `VITE_TOKEN_STORAGE`          | `session`、`local`、`memory`，默认 session         |
 | `VITE_AUTHENTICATOR_ENABLED`  | 验证器界面入口，默认 `false`，后端独立校验绑定状态 |
 | `VITE_PASSWORD_RESET_CONTACT` | 忘记密码时展示的管理员联系方式，可留空             |

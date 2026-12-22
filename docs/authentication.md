@@ -1,6 +1,6 @@
 # 登录与账号安全
 
-界面配置集中在 `src/config/auth.ts`，环境差异写入 `.env.development`：
+界面配置集中在 `src/config/auth.ts`，通用默认值在 `.env`。本机开发覆盖值可写入 `.env.development.local`，修改后重启开发服务器：
 
 ```dotenv
 VITE_AUTHENTICATOR_ENABLED=false

@@ -1,6 +1,6 @@
 # 数据库模型
 
-正式 SQL 已独立到根目录 [database/](../../database/README.md)，不会随着演示页面或可选后端一起移除。
+正式 SQL 位于根目录 [database/](../../database/README.md)。[在线数据库指南](https://www.npora.live/database/)提供表关系与接入说明。
 
 MySQL 8.0.16+ 的初始化顺序：
 
@@ -19,4 +19,4 @@ MySQL 8.0.16+ 的初始化顺序：
 
 数据库实体与前端 DTO 分开定义，前端契约以 `src/api/types/` 为准。后端负责密码哈希、认证、接口授权、唯一性、字段校验和事务。模型规则见 [RBAC 说明](../rbac.md)。
 
-时间统一为 Unix 毫秒数字：MySQL 使用 `BIGINT`，参考后端 SQLite 使用 `INTEGER`，接口使用 TypeScript `number`，无值为 `null`。旧 MySQL 库使用 `database/mysql/upgrades/01-millisecond-timestamps.sql`；旧 SQLite 库顺序增量应用至 `0008_millisecond_timestamps.sql`，不能重跑初始化 SQL。
+时间统一为 Unix 毫秒数字：MySQL 使用 `BIGINT`，参考后端 SQLite 使用 `INTEGER`，接口使用 TypeScript `number`，无值为 `null`。旧 MySQL 库使用 `database/mysql/upgrades/01-millisecond-timestamps.sql`；线上演示的 D1 迁移由线上仓库单独管理。已有数据库先核对已执行的迁移，再依次补齐缺失版本。

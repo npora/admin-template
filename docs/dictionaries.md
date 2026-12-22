@@ -1,6 +1,6 @@
 # 字典管理
 
-字典属于核心脚手架。纯净版保留页面、接口定义、公共组件和正式 SQL；可选后端提供同一套接口，展示模式也使用这些接口，不增加本地 Mock。
+字典属于核心脚手架。纯净版保留页面、接口定义、公共组件和正式 SQL；接入自有后端时先执行 [03-dictionaries.sql](../database/mysql/03-dictionaries.sql)，再核对 `src/api/modules/dict.ts` 中的请求和权限。
 
 ## 页面和权限
 

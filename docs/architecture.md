@@ -1,5 +1,7 @@
 # 架构与模块职责
 
+应用从 `src/api/modules/` 发起请求，由 `src/api/client.ts` 统一处理响应。更换后端前先核对[接口契约](api.md)和[代理设置](backend-replacement.md)。
+
 各文件夹的完整用途、可删除范围与配套清理步骤见 [项目目录与裁剪说明](project-structure.md)。
 
 ## 依赖方向

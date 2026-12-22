@@ -1,5 +1,7 @@
 # 接口契约
 
+文中的业务路径相对于 `VITE_API_PREFIX`。默认配置下，`/auth/login` 对应浏览器请求 `/api/auth/login`。请求库示例见 [Request API 参考](https://request.npora.live/zh-cn/api/)，后台服务联调见[接入指南](https://www.npora.live/api-guide/)。
+
 ## 响应与错误
 
 默认响应为 `{ code: 0, message: 'success', data }`，`code === 0` 表示业务成功。分页响应的 `data` 为 `{ list, total }`。公共类型位于 `src/api/types/common.ts`；其他后端协议可通过 `api/protocol` 适配。

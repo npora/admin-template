@@ -2,7 +2,7 @@
 
 模板默认从站点根路径 `/` 提供页面，使用 HTML5 History 路由。构建产物为纯静态前端；不包含内存模拟接口，管理数据需要独立后端。下面是部署说明和配置示例，本仓库未自动发布网站或修改服务器。
 
-随站点发布构建生成的 `sw.js`，为它与页面入口设置 `Cache-Control: no-cache`，带哈希的静态资源可长期缓存。Service Worker 更新需要 HTTPS，本地可使用 localhost。新版等待激活时由用户确认刷新。
+默认启用 PWA 更新检查。若设置 `VITE_PWA_ENABLED=false`，构建不会生成 `sw.js`。启用时随站点发布构建生成的 `sw.js`，为它与页面入口设置 `Cache-Control: no-cache`，带哈希的静态资源可长期缓存。Service Worker 更新需要 HTTPS，本地可使用 localhost。新版等待激活时由用户确认刷新。
 
 ## 构建
 
@@ -71,9 +71,9 @@ server {
 }
 ```
 
-上述前缀替换基于 [Nginx proxy_pass](https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_pass)，页面回退基于 [try_files](https://nginx.org/en/docs/http/ngx_http_core_module.html#try_files)。配置前先在目标服务器执行 `nginx -t`；本机未安装 Nginx，未运行该语法检查或部署验证。
+上述前缀替换基于 [Nginx proxy_pass](https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_pass)，页面回退基于 [try_files](https://nginx.org/en/docs/http/ngx_http_core_module.html#try_files)。应用前先在目标服务器执行 `nginx -t` 并检查转发路径。
 
-API 路径不要回退前端 HTML，也不要为 API 配置静态资源缓存。构建生成的 `.gz` 文件只有在服务器支持并启用预压缩文件服务时才会使用；未配置时原始 JS/CSS 仍可正常提供。上述配置适用于域名根路径；子目录部署需要一起调整 Vite `base`、Router history base 和站点转发规则。
+API 路径不要回退前端 HTML，也不要为 API 配置静态资源缓存。默认构建保留原文件，并对构建器输出的 HTML、CSS、JS、JSON、SVG、TXT 生成 gzip 副本，条件是原始大小至少 10 KiB 且压缩后体积更小。服务器需按 `Accept-Encoding` 选择文件并正确返回 `Content-Encoding: gzip` 与 `Vary: Accept-Encoding`。如果 CDN 已经动态压缩，可在 `.env.production.local` 中设置 `VITE_BUILD_COMPRESS=false`。设置 `VITE_BUILD_ANALYZE=true` 可独立生成 `dist/bundle-report.json`，包含原始、gzip、Brotli 字节数和 JS 分块模块数。报告供本地分析，公开部署前请关闭此选项并重新构建。验收时在浏览器网络面板检查实际脚本响应的 `Content-Encoding`，并确认脚本可正常加载。上述配置适用于域名根路径；子目录部署需要一起调整 Vite `base`、Router history base 和站点转发规则。
 
 ## 接入自己的后端
 

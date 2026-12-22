@@ -2,7 +2,7 @@
 
 面向中后台业务的 Vue 3 纯净模板，使用 TypeScript、Element Plus、Pinia 和 Vite。它提供可直接扩展的管理界面与前端能力，不捆绑演示后端或平台部署代码；项目可连接自有 API，并通过 MySQL 初始化和迁移脚本搭配对应后端。
 
-**1.2.2** 提升浅色和深色主题下登录与找回密码页面的输入提示对比度。查看[更新记录](CHANGELOG.md)。
+**1.3.0** 支持在生产构建时生成 gzip 副本，并可按需输出分块体积报告。查看[更新记录](CHANGELOG.md)。
 
 ## 模板特性
 
@@ -46,7 +46,7 @@ GIF 使用隔离示例数据。公开演示通过 [Npora Online](https://github.
 npx @npora/create-admin@latest my-admin
 ```
 
-需要固定版本时，使用 `npx @npora/create-admin@1.2.2 my-admin --framework vue`。生成器只创建纯净项目，依赖和后端由你配置。
+交互模式默认选择 Vue。生成后自行安装依赖，使用自己后端创建的账号登录。需要固定版本时，使用 `npx @npora/create-admin@1.3.0 my-admin --framework vue`。模板声明 `@npora/request` 为 `^2.1.2`，1.3.0 的 npm 锁文件固定为 `2.1.2`。请求库的独立文档补丁不会改变已发布的模板。
 
 1. 进入 `my-admin`，使用自己的包管理器安装依赖。使用 npm 时执行 `npm ci`。
 2. 按 [MySQL 初始化说明](database/mysql/README.md) 建库，在后端创建首个管理员并实现[接口契约](docs/api.md)。验证器入口默认关闭。
@@ -74,6 +74,7 @@ Vue 与 [React 姊妹模板](https://github.com/npora/admin-template-react)分�
 以下变量在构建时读取，修改后需重新构建。
 
 - `VITE_PAGE_CACHE_LIMIT=10` 控制后台最多保留的非活动页面实例数。仅缓存启用了 `keepAlive` 的页面，按最近访问顺序淘汰。设为 `0` 可关闭非活动页面缓存。标签仍可见，重新进入被淘汰的页面会重建组件。
+- `VITE_BUILD_COMPRESS=true` 为至少 10 KiB 且压缩后更小的文本构建产物生成 `.gz` 副本。原文件保持可用。设置 `VITE_BUILD_ANALYZE=true` 可生成 `dist/bundle-report.json`。详见[部署指南](docs/deployment.md)。
 - `VITE_PWA_ENABLED=true` 在生产环境注册版本检查服务。设为 `false` 可停止生成、注册和轮询 `sw.js`。它不预下载所有页面，也不缓存 API。前台每 5 分钟检查一次，返回前台时按 60 秒节流。支持 Web Locks 和本地存储时，同源标签协调检查，但每个标签独立确认刷新。
 
 发布时先上传新资源，再切换入口。对入口 HTML 和 `sw.js` 启用重新验证，至少保留上一版带哈希的 JS 和 CSS。用户长期停留在旧版本时，可按实际会话时长延长保留期。加载失败时请检查网络，保存编辑内容后再手动刷新。
